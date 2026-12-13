@@ -1,0 +1,53 @@
+{
+  "name": "x402-trading-intel-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MCP server for the Trading Intel x402 API: token safety checks and perp funding rates, paid per call in USDC on Base.",
+  "license": "MIT",
+  "author": "Halil İbrahim Ateş",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hibrahimates/x402-trading-intel-mcp.git"
+  },
+  "homepage": "https://github.com/hibrahimates/x402-trading-intel-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/hibrahimates/x402-trading-intel-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "x402",
+    "base",
+    "usdc",
+    "crypto",
+    "defi",
+    "trading"
+  ],
+  "bin": {
+    "x402-trading-intel-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc -p . --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@x402/evm": "^2.34.0",
+    "@x402/fetch": "^2.34.0",
+    "viem": "^2.58.13",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

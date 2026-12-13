@@ -1,0 +1,28 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - x402PrivateKey
+    properties:
+      x402PrivateKey:
+        type: string
+        description: Private key (0x...) of a dedicated, low-balance wallet holding USDC on Base.
+      x402ApiBaseUrl:
+        type: string
+        default: https://x402-trading-intel.ibrahimates146.workers.dev
+        description: Base URL of the Trading Intel x402 API.
+      x402MaxAtomic:
+        type: string
+        default: "10000"
+        description: Per-call payment cap in USDC base units (10000 = 0.01 USDC).
+  commandFunction: |-
+    (config) => ({
+      command: "node",
+      args: ["dist/index.js"],
+      env: {
+        X402_PRIVATE_KEY: config.x402PrivateKey,
+        X402_API_BASE_URL: config.x402ApiBaseUrl,
+        X402_MAX_ATOMIC: config.x402MaxAtomic
+      }
+    })
