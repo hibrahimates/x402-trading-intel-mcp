@@ -87,6 +87,14 @@ npm run typecheck
 npm run dev
 ```
 
+## Glama
+
+This server is listed on Glama: [hibrahimates/x402-trading-intel-mcp](https://glama.ai/mcp/servers/hibrahimates/x402-trading-intel-mcp).
+
+[![hibrahimates/x402-trading-intel-mcp MCP server](https://glama.ai/mcp/servers/hibrahimates/x402-trading-intel-mcp/badges/score.svg)](https://glama.ai/mcp/servers/hibrahimates/x402-trading-intel-mcp)
+
+The listing shows the server's tools and its quality score. You can also try the server online with [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## License
 
 MIT
