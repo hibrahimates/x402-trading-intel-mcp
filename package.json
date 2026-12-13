@@ -1,8 +1,8 @@
 {
   "name": "x402-trading-intel-mcp",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "MCP server for the Trading Intel x402 API: token safety checks and perp funding rates, paid per call in USDC on Base.",
+  "description": "MCP server for the Trading Intel x402 API: token safety, perp funding, new-pool scans and spot-perp basis, paid per call in USDC on Base.",
   "license": "MIT",
   "author": "Halil İbrahim Ateş",
   "repository": {

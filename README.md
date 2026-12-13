@@ -1,19 +1,21 @@
 # x402-trading-intel-mcp
 
-An [MCP](https://modelcontextprotocol.io) server that exposes the Trading Intel HTTP API as two tools. The API is paid per request with [x402](https://x402.org), so there are no API keys or accounts; the server signs a USDC payment from a wallet you provide.
+An [MCP](https://modelcontextprotocol.io) server that exposes the Trading Intel HTTP API as four tools. The API is paid per request with [x402](https://x402.org), so there are no API keys or accounts; the server signs a USDC payment from a wallet you provide.
 
 ## Tools
 
 | Tool | Input | Returns |
 | --- | --- | --- |
-| `check_token_safety` | `chain` (`base`, `solana`, `ethereum`, `arbitrum`), `address` | Market data (liquidity, volume, price) and GoPlus / RugCheck contract findings, reduced to a 0-100 score, a `SAFE` / `CAUTION` / `DANGER` verdict and a list of flags. |
-| `get_perp_funding_arb` | `symbol?`, `limit?`, `minVenues?`, `minOiUsd?` | Perpetual funding rates from Hyperliquid, Binance, Bybit, OKX, Bitget, Gate and KuCoin, normalized to 8h percent and APR, with ranked cross-venue spreads. |
+| `check_token_safety` | `chain` (`base`, `ethereum`, `bsc`, `arbitrum`, `polygon`, `avalanche`, `optimism`, `solana`), `address` | Market data (liquidity, volume, price) and GoPlus / honeypot.is / RugCheck findings, reduced to a 0-100 score, a `SAFE` / `CAUTION` / `DANGER` verdict and a list of flags. |
+| `get_perp_funding_arb` | `symbol?`, `limit?`, `minVenues?`, `minOiUsd?` | Perpetual funding rates from Hyperliquid, OKX, Bybit, dYdX v4 and Aster, normalized to 8h percent and APR, with ranked cross-venue spreads. |
+| `scan_new_pools` | `chain?` (`base`, `ethereum`, `bsc`, `arbitrum`, `solana`), `limit?`, `minLiquidityUsd?`, `sort?` | Recently created DEX pools with liquidity, price, FDV, recent buys and sells, honeypot and contract checks, a 0-100 score and a `SAFE` / `CAUTION` / `HIGH_RISK` verdict. |
+| `get_spot_perp_basis_arb` | `symbol?`, `limit?`, `minOiUsd?`, `minSpotVolUsd?`, `includeReverse?` | Spot (Bybit, OKX) versus perpetual and dated-futures basis, funding APR and expected carry APR, ranked. |
 
 The score is a rule-based heuristic and can miss risks. The output is informational and not financial advice.
 
 ## Payment
 
-- Price: 0.005 USDC per call, for both tools.
+- Price: 0.005 USDC per call for `check_token_safety` and `get_perp_funding_arb`; 0.01 USDC per call for `scan_new_pools` and `get_spot_perp_basis_arb`.
 - Network: Base mainnet (`eip155:8453`), x402 v2, `exact` scheme.
 - Recipient: `0x45f2538a8ea875b8dd3687f45c6277cabd696eae`.
 - Invalid requests are rejected with HTTP 400 before any payment is requested.
@@ -62,6 +64,8 @@ The server is a thin client over a public HTTP API, which can also be called dir
 - Base URL: https://x402-trading-intel.ibrahimates146.workers.dev
 - `GET /v1/token-safety?chain=<chain>&address=<address>`
 - `GET /v1/perp-funding?symbol=<optional>&limit=<default 15>`
+- `GET /v1/new-pools?chain=<default base>&limit=<default 10>`
+- `GET /v1/basis-arb?symbol=<optional>&limit=<default 15>`
 
 Free discovery endpoints:
 

@@ -42,7 +42,7 @@ const text = (value: string, isError = false): ToolResult => ({
   content: [{ type: "text", text: value }],
 });
 
-async function callApi(path: string, params: Record<string, string | number | undefined>): Promise<ToolResult> {
+async function callApi(path: string, params: Record<string, string | number | boolean | undefined>): Promise<ToolResult> {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== "") query.set(key, String(value));
@@ -76,15 +76,17 @@ async function callApi(path: string, params: Record<string, string | number | un
   return text(body + receipt);
 }
 
-const server = new McpServer({ name: "x402-trading-intel", version: "0.1.0" });
+const server = new McpServer({ name: "x402-trading-intel", version: "2.0.0" });
+
+const EVM_AND_SOLANA = ["base", "ethereum", "bsc", "arbitrum", "polygon", "avalanche", "optimism", "solana"] as const;
 
 server.registerTool(
   "check_token_safety",
   {
     description:
-      "Pre-trade token risk check on Base, Solana, Ethereum or Arbitrum. Combines market data (liquidity, volume, price) with GoPlus and RugCheck contract scans into a 0-100 score, a SAFE/CAUTION/DANGER verdict and a list of flags. Costs 0.005 USDC per call.",
+      "Pre-trade token risk check on Base, Ethereum, BSC, Arbitrum, Polygon, Avalanche, Optimism or Solana. Combines market data (liquidity, volume, price) with GoPlus, honeypot.is, RugCheck and Jupiter audit data into a 0-100 score, a SAFE/CAUTION/DANGER verdict and a list of flags. Costs 0.005 USDC per call.",
     inputSchema: {
-      chain: z.enum(["base", "solana", "ethereum", "arbitrum"]).describe("Chain the token is on"),
+      chain: z.enum(EVM_AND_SOLANA).describe("Chain the token is on"),
       address: z.string().describe("Token contract address (0x...) or Solana mint"),
     },
   },
@@ -95,16 +97,49 @@ server.registerTool(
   "get_perp_funding_arb",
   {
     description:
-      "Perpetual funding rates from Hyperliquid, Binance, Bybit, OKX, Bitget, Gate and KuCoin, normalized to 8h percent and APR, with ranked cross-venue funding spreads. Omit symbol to get the top-ranked opportunities. Costs 0.005 USDC per call.",
+      "Perpetual funding rates from Hyperliquid, OKX, Bybit, dYdX v4 and Aster, normalized to 8h percent and APR, with ranked cross-venue funding spreads. Omit symbol to get the top-ranked opportunities. Costs 0.005 USDC per call.",
     inputSchema: {
       symbol: z.string().optional().describe("Comma-separated base assets, e.g. BTC,ETH,SOL"),
       limit: z.number().int().min(1).max(100).optional().describe("Number of ranked results (default 15)"),
-      minVenues: z.number().int().min(2).max(7).optional().describe("Minimum venues listing the asset (default 3)"),
+      minVenues: z.number().int().min(2).max(5).optional().describe("Minimum venues listing the asset (default 3)"),
       minOiUsd: z.number().min(0).optional().describe("Ignore venue markets below this open interest in USD (default 100000)"),
     },
   },
   async ({ symbol, limit, minVenues, minOiUsd }) =>
     callApi("/v1/perp-funding", { symbol, limit, minVenues, minOiUsd }),
+);
+
+server.registerTool(
+  "scan_new_pools",
+  {
+    description:
+      "Rug-pull scan of freshly created DEX pools on Base, Ethereum, BSC, Arbitrum or Solana. Each pool gets liquidity, price, FDV, recent buy/sell activity, honeypot and contract checks, a 0-100 score and a SAFE/CAUTION/HIGH_RISK verdict. Costs 0.01 USDC per call.",
+    inputSchema: {
+      chain: z.enum(["base", "solana", "ethereum", "bsc", "arbitrum"]).optional().describe("Chain to scan (default base)"),
+      limit: z.number().int().min(1).max(20).optional().describe("Number of pools (default 10)"),
+      minLiquidityUsd: z.number().min(0).optional().describe("Ignore pools below this liquidity in USD (default 1000)"),
+      sort: z.enum(["newest", "score", "liquidity"]).optional().describe("Sort order (default newest)"),
+    },
+  },
+  async ({ chain, limit, minLiquidityUsd, sort }) =>
+    callApi("/v1/new-pools", { chain, limit, minLiquidityUsd, sort }),
+);
+
+server.registerTool(
+  "get_spot_perp_basis_arb",
+  {
+    description:
+      "Spot vs perpetual basis and cash-and-carry scanner. Compares Bybit and OKX spot prices with perp prices and funding on Hyperliquid, OKX, Bybit, dYdX v4 and Aster, plus Bybit dated futures, and ranks trades by basis and expected carry APR. Costs 0.01 USDC per call.",
+    inputSchema: {
+      symbol: z.string().optional().describe("Comma-separated base assets, e.g. BTC,ETH"),
+      limit: z.number().int().min(1).max(100).optional().describe("Number of ranked results (default 15)"),
+      minOiUsd: z.number().min(0).optional().describe("Ignore perp markets below this open interest in USD (default 500000)"),
+      minSpotVolUsd: z.number().min(0).optional().describe("Ignore spot markets below this 24h volume in USD (default 1000000)"),
+      includeReverse: z.boolean().optional().describe("Also include short-spot / long-perp trades, which require borrowing (default false)"),
+    },
+  },
+  async ({ symbol, limit, minOiUsd, minSpotVolUsd, includeReverse }) =>
+    callApi("/v1/basis-arb", { symbol, limit, minOiUsd, minSpotVolUsd, includeReverse }),
 );
 
 await server.connect(new StdioServerTransport());
