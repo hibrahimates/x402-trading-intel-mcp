@@ -76,7 +76,7 @@ async function callApi(path: string, params: Record<string, string | number | bo
   return text(body + receipt);
 }
 
-const server = new McpServer({ name: "x402-trading-intel", version: "2.0.0" });
+const server = new McpServer({ name: "x402-trading-intel", version: "2.1.0" });
 
 const EVM_AND_SOLANA = ["base", "ethereum", "bsc", "arbitrum", "polygon", "avalanche", "optimism", "solana"] as const;
 
@@ -140,6 +140,67 @@ server.registerTool(
   },
   async ({ symbol, limit, minOiUsd, minSpotVolUsd, includeReverse }) =>
     callApi("/v1/basis-arb", { symbol, limit, minOiUsd, minSpotVolUsd, includeReverse }),
+);
+
+server.registerTool(
+  "get_crypto_news",
+  {
+    description:
+      "Latest crypto news headlines from CoinDesk, Cointelegraph, Decrypt, The Block, CryptoSlate and Bitcoinist, de-duplicated and sorted newest first, with detected coins, a headline sentiment score and a sentiment overview. Filter by coin ticker, keyword and time window. Costs 0.002 USDC per call.",
+    inputSchema: {
+      coin: z.string().optional().describe("Coin ticker filter, e.g. BTC, ETH, SOL"),
+      q: z.string().optional().describe("Keyword filter, e.g. ETF, hack, stablecoin"),
+      hours: z.number().int().min(1).max(168).optional().describe("Look-back window in hours (default 24)"),
+      limit: z.number().int().min(1).max(50).optional().describe("Articles to return (default 20)"),
+    },
+  },
+  async ({ coin, q, hours, limit }) => callApi("/v1/crypto-news", { coin, q, hours, limit }),
+);
+
+server.registerTool(
+  "get_prediction_markets",
+  {
+    description:
+      "Polymarket prediction market odds. Search by keyword (elections, crypto prices, macro, sports) or list top markets by 24h volume, liquidity, biggest 24h probability moves or soonest ending. Returns implied probabilities, 24h and 7d change, bid/ask, volume, liquidity, end date and link. Costs 0.005 USDC per call.",
+    inputSchema: {
+      q: z.string().optional().describe("Keyword search, e.g. bitcoin, fed rates, election"),
+      sort: z.enum(["volume", "movers", "liquidity", "ending"]).optional().describe("Ranking (default volume)"),
+      limit: z.number().int().min(1).max(50).optional().describe("Markets to return (default 10)"),
+      minVolume24h: z.number().min(0).optional().describe("Skip markets below this 24h USD volume"),
+    },
+  },
+  async ({ q, sort, limit, minVolume24h }) => callApi("/v1/prediction-markets", { q, sort, limit, minVolume24h }),
+);
+
+server.registerTool(
+  "get_weather",
+  {
+    description:
+      "Current weather, next 24 hours hour by hour and a daily forecast up to 16 days (rain probability, UV, sunrise and sunset) plus the current air quality index, for any city or coordinates. Costs 0.002 USDC per call.",
+    inputSchema: {
+      city: z.string().optional().describe("City, optionally with country, e.g. Berlin or Austin, US"),
+      lat: z.number().min(-90).max(90).optional().describe("Latitude (use with lon instead of city)"),
+      lon: z.number().min(-180).max(180).optional().describe("Longitude"),
+      days: z.number().int().min(1).max(16).optional().describe("Daily forecast days (default 3)"),
+      units: z.enum(["metric", "imperial"]).optional().describe("Units (default metric)"),
+    },
+  },
+  async ({ city, lat, lon, days, units }) => callApi("/v1/weather", { city, lat, lon, days, units }),
+);
+
+server.registerTool(
+  "get_air_quality",
+  {
+    description:
+      "Air quality for any city or coordinates: US and European AQI with health category and advice, dominant pollutant, PM2.5, PM10, ozone, NO2, SO2, CO, pollen (Europe) and an hourly AQI forecast with peak and cleanest hours. Costs 0.002 USDC per call.",
+    inputSchema: {
+      city: z.string().optional().describe("City, optionally with country, e.g. Delhi or Paris, FR"),
+      lat: z.number().min(-90).max(90).optional().describe("Latitude (use with lon instead of city)"),
+      lon: z.number().min(-180).max(180).optional().describe("Longitude"),
+      hours: z.number().int().min(1).max(120).optional().describe("Hourly forecast length (default 24)"),
+    },
+  },
+  async ({ city, lat, lon, hours }) => callApi("/v1/air-quality", { city, lat, lon, hours }),
 );
 
 await server.connect(new StdioServerTransport());
