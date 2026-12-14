@@ -27,6 +27,32 @@ This works in Claude Desktop (`claude_desktop_config.json`), Cursor (`.cursor/mc
 
 3. Ask the assistant something like "Check whether this token on Base looks safe" or "Show the top perp funding spreads right now".
 
+## Try it free
+
+You can try the token safety check without a wallet or payment.
+
+**HTTP.** The trial route takes the same `chain` and `address` as the paid route. It returns the score, the verdict and up to three top flags, and allows 3 calls per IP address per day:
+
+```sh
+curl "https://x402-trading-intel.ibrahimates146.workers.dev/v1/trial/token-safety?chain=base&address=0x940181a94A35A4569E4529A3CDfB74e38FD98631"
+```
+
+```json
+{
+  "chain": "base",
+  "address": "0x940181a94A35A4569E4529A3CDfB74e38FD98631",
+  "token": { "name": "Aerodrome", "symbol": "AERO" },
+  "score": 97,
+  "verdict": "SAFE",
+  "topFlags": ["Supply is mintable"],
+  "trial": { "callsUsedToday": 1, "limitPerIpPerDay": 3 }
+}
+```
+
+When the daily limit is reached the route returns `429` with a pointer to the paid route. The paid `/v1/token-safety` route returns the full report (all flags and warnings, market data, per-source status) for 0.005 USDC per call, and is the one the MCP server uses. The trial route is not an x402 resource and is not part of the MCP tools.
+
+**Telegram.** In [@trading_intel_radar_bot](https://t.me/trading_intel_radar_bot), send `/check <address> [chain]` (for example `/check 0x940181a94A35A4569E4529A3CDfB74e38FD98631`), or paste a token address. The bot replies with the verdict, score and top flags. The free plan allows 5 checks per user per day.
+
 ## Tools
 
 | Tool | Input | Returns |
@@ -94,6 +120,7 @@ The server is a thin client over a public HTTP API, which can also be called dir
 
 Free discovery endpoints:
 
+- [`/v1/trial/token-safety`](https://x402-trading-intel.ibrahimates146.workers.dev/v1/trial/token-safety?chain=base&address=0x940181a94A35A4569E4529A3CDfB74e38FD98631) (rate-limited trial, see Try it free)
 - [`/openapi.json`](https://x402-trading-intel.ibrahimates146.workers.dev/openapi.json)
 - [`/llms.txt`](https://x402-trading-intel.ibrahimates146.workers.dev/llms.txt)
 - [`/.well-known/x402.json`](https://x402-trading-intel.ibrahimates146.workers.dev/.well-known/x402.json)
