@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.hibrahimates/x402-trading-intel-mcp",
   "title": "Trading Intel (x402)",
-  "description": "Token safety, perp funding spreads, new-pool scans and spot-perp basis, paid per call in USDC on Base via x402.",
+  "description": "Token safety, perp funding, new-pool scans and spot-perp basis, paid per call in USDC on Base.",
   "repository": {
     "url": "https://github.com/hibrahimates/x402-trading-intel-mcp",
     "source": "github"
