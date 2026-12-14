@@ -2,7 +2,7 @@
 
 # x402-trading-intel-mcp
 
-An [MCP](https://modelcontextprotocol.io) server that exposes the Trading Intel HTTP API as four tools. The API is paid per request with [x402](https://x402.org), so there are no API keys or accounts; the server signs a USDC payment from a wallet you provide.
+An [MCP](https://modelcontextprotocol.io) server that exposes the Trading Intel HTTP API as eight tools. The API is paid per request with [x402](https://x402.org), so there are no API keys or accounts; the server signs a USDC payment from a wallet you provide.
 
 ## Quickstart
 
