@@ -4,6 +4,29 @@
 
 An [MCP](https://modelcontextprotocol.io) server that exposes the Trading Intel HTTP API as four tools. The API is paid per request with [x402](https://x402.org), so there are no API keys or accounts; the server signs a USDC payment from a wallet you provide.
 
+## Quickstart
+
+1. Create a dedicated wallet and fund it with a small amount of USDC on Base (a few cents covers many calls). No ETH is needed; the facilitator pays gas.
+2. Add the server to your MCP client. The server runs straight from GitHub with Node.js 20 or later:
+
+```json
+{
+  "mcpServers": {
+    "trading-intel": {
+      "command": "npx",
+      "args": ["-y", "github:hibrahimates/x402-trading-intel-mcp"],
+      "env": {
+        "X402_PRIVATE_KEY": "0x..."
+      }
+    }
+  }
+}
+```
+
+This works in Claude Desktop (`claude_desktop_config.json`), Cursor (`.cursor/mcp.json`) and other clients that read the same `mcpServers` format. Claude Desktop users can instead install the `.mcpb` bundle from the [latest release](https://github.com/hibrahimates/x402-trading-intel-mcp/releases/latest).
+
+3. Ask the assistant something like "Check whether this token on Base looks safe" or "Show the top perp funding spreads right now".
+
 ## Tools
 
 | Tool | Input | Returns |
@@ -24,9 +47,9 @@ The score is a rule-based heuristic and can miss risks. The output is informatio
 
 `X402_PRIVATE_KEY` should belong to a dedicated wallet that holds only a small USDC balance. The facilitator pays gas, so no ETH is needed. `X402_MAX_ATOMIC` caps each payment (default `10000`, i.e. 0.01 USDC), and any payment requirement on another network or above the cap is refused. Without a key, the tools return a "payment required" error.
 
-## Install
+## Install from source
 
-Requires Node.js 20 or later.
+Requires Node.js 20 or later. This is only needed if you want to modify the server; the Quickstart above does not require it.
 
 ```sh
 git clone https://github.com/hibrahimates/x402-trading-intel-mcp.git
@@ -35,7 +58,7 @@ npm install
 npm run build
 ```
 
-## Configure
+## Configure from a local build
 
 Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
 
@@ -89,7 +112,11 @@ npm run typecheck
 npm run dev
 ```
 
-## Glama
+## Listings
+
+MCP Registry name: `io.github.hibrahimates/x402-trading-intel-mcp`
+
+### Glama
 
 This server is listed on Glama: [hibrahimates/x402-trading-intel-mcp](https://glama.ai/mcp/servers/hibrahimates/x402-trading-intel-mcp).
 

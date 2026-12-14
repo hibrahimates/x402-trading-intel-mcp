@@ -15,12 +15,18 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "x402",
     "base",
     "usdc",
     "crypto",
     "defi",
-    "trading"
+    "trading",
+    "funding-rate",
+    "ai-agents",
+    "rug-pull-detection",
+    "arbitrage"
   ],
   "bin": {
     "x402-trading-intel-mcp": "dist/index.js"
@@ -50,5 +56,6 @@
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
-  }
+  },
+  "mcpName": "io.github.hibrahimates/x402-trading-intel-mcp"
 }

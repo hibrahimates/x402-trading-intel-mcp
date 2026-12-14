@@ -1,0 +1,12 @@
+.git
+.github
+src
+tsconfig.json
+Dockerfile
+.dockerignore
+smithery.yaml
+glama.json
+server.json
+package-lock.json
+assets/logo.svg
+*.mcpb
