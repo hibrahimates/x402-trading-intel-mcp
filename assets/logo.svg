@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Trading Intel x402 logo">
+  <rect width="512" height="512" rx="112" fill="#0F1B2D"/>
+  <g fill="none" stroke="#2DD4BF" stroke-linecap="round">
+    <circle cx="256" cy="232" r="150" stroke-width="10" opacity="0.35"/>
+    <circle cx="256" cy="232" r="100" stroke-width="10" opacity="0.6"/>
+    <circle cx="256" cy="232" r="50" stroke-width="10"/>
+    <path d="M256 232 L372 116" stroke-width="10"/>
+  </g>
+  <circle cx="372" cy="116" r="16" fill="#F59E0B"/>
+  <polyline points="150,300 206,262 246,280 306,214 362,232" fill="none" stroke="#E6EDF5" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="256" y="462" text-anchor="middle" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="76" font-weight="700" fill="#E6EDF5" letter-spacing="2">x402</text>
+</svg>
