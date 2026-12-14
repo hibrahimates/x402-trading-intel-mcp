@@ -61,12 +61,16 @@ When the daily limit is reached the route returns `429` with a pointer to the pa
 | `get_perp_funding_arb` | `symbol?`, `limit?`, `minVenues?`, `minOiUsd?` | Perpetual funding rates from Hyperliquid, OKX, Bybit, dYdX v4 and Aster, normalized to 8h percent and APR, with ranked cross-venue spreads. |
 | `scan_new_pools` | `chain?` (`base`, `ethereum`, `bsc`, `arbitrum`, `solana`), `limit?`, `minLiquidityUsd?`, `sort?` | Recently created DEX pools with liquidity, price, FDV, recent buys and sells, honeypot and contract checks, a 0-100 score and a `SAFE` / `CAUTION` / `HIGH_RISK` verdict. |
 | `get_spot_perp_basis_arb` | `symbol?`, `limit?`, `minOiUsd?`, `minSpotVolUsd?`, `includeReverse?` | Spot (Bybit, OKX) versus perpetual and dated-futures basis, funding APR and expected carry APR, ranked. |
+| `get_crypto_news` | `coin`, `q`, `hours`, `limit` (all optional) | Latest headlines from six crypto outlets, de-duplicated, with detected coins and a headline sentiment score. |
+| `get_prediction_markets` | `q`, `sort` (`volume`, `movers`, `liquidity`, `ending`), `limit`, `minVolume24h` | Polymarket markets with implied probabilities, 24h and 7d change, bid/ask, volume, liquidity and end date. |
+| `get_weather` | `city` or `lat`/`lon`, `days`, `units` | Current weather, hourly next 24 hours, daily forecast up to 16 days and current AQI. |
+| `get_air_quality` | `city` or `lat`/`lon`, `hours` | US and European AQI, pollutants, pollen (Europe) and hourly AQI forecast. |
 
 The score is a rule-based heuristic and can miss risks. The output is informational and not financial advice.
 
 ## Payment
 
-- Price: 0.005 USDC per call for `check_token_safety` and `get_perp_funding_arb`; 0.01 USDC per call for `scan_new_pools` and `get_spot_perp_basis_arb`.
+- Price: 0.005 USDC per call for `check_token_safety` and `get_perp_funding_arb`; 0.01 USDC per call for `scan_new_pools` and `get_spot_perp_basis_arb`; 0.002 USDC for `get_crypto_news`, `get_weather` and `get_air_quality`; 0.005 USDC for `get_prediction_markets`.
 - Network: Base mainnet (`eip155:8453`), x402 v2, `exact` scheme.
 - Recipient: `0x45f2538a8ea875b8dd3687f45c6277cabd696eae`.
 - Invalid requests are rejected with HTTP 400 before any payment is requested.
