@@ -2,7 +2,7 @@
   "name": "x402-trading-intel-mcp",
   "version": "2.1.0",
   "type": "module",
-  "description": "MCP server for the Trading Intel x402 API: token safety, perp funding, new-pool scans and spot-perp basis, paid per call in USDC on Base.",
+  "description": "Hosted remote MCP server and local x402 MCP client for 16 market, weather, news and public-data tools (crypto intel, Steam, Hacker News, jobs, Substack, app reviews, Telegram).",
   "license": "MIT",
   "author": "Halil \u0130brahim Ate\u015f",
   "repository": {
@@ -26,7 +26,10 @@
     "funding-rate",
     "ai-agents",
     "rug-pull-detection",
-    "arbitrage"
+    "arbitrage",
+    "remote-mcp",
+    "public-data",
+    "hosted-mcp"
   ],
   "bin": {
     "x402-trading-intel-mcp": "dist/index.js"

@@ -2,9 +2,188 @@
 
 # x402-trading-intel-mcp
 
-An [MCP](https://modelcontextprotocol.io) server that exposes the Trading Intel HTTP API as eight tools. The API is paid per request with [x402](https://x402.org), so there are no API keys or accounts; the server signs a USDC payment from a wallet you provide.
+Market intelligence and public data for AI agents, available three ways:
 
-## Quickstart
+1. **Hosted Remote MCP server** at `https://x402-trading-intel.ibrahimates146.workers.dev/mcp` with 16 tools. No installation is required. Each IP address gets 5 free tool calls per day, and a prepaid API key covers larger volumes.
+2. **HTTP API** at `https://x402-trading-intel.ibrahimates146.workers.dev` with 16 endpoints, paid per call with [x402](https://x402.org) (USDC on Base) or with a prepaid API key.
+3. **Local stdio MCP server** from this repository, which calls eight of the paid endpoints and signs x402 payments from a wallet you provide.
+
+## Hosted Remote MCP Server (no local setup)
+
+Connect Cursor, Claude, Windsurf, or any client that supports remote MCP servers over HTTP directly to the hosted endpoint.
+
+- Endpoint: `https://x402-trading-intel.ibrahimates146.workers.dev/mcp`
+- Transport: JSON-RPC 2.0 over HTTP POST (`initialize`, `tools/list`, `tools/call`)
+- Tools: 16 (listed below)
+- Free tier: 5 tool calls per day per IP address, no key required.
+- Prepaid API keys: send `Authorization: Bearer pdt_...` or `X-API-Key: pdt_...`. Keys are sold at [Public Data Tools Store](https://public-data-tools-store.ibrahimates146.workers.dev).
+
+Cursor (`.cursor/mcp.json`) and other clients that accept a remote `url`:
+
+```json
+{
+  "mcpServers": {
+    "public-data-tools": {
+      "url": "https://x402-trading-intel.ibrahimates146.workers.dev/mcp"
+    }
+  }
+}
+```
+
+With a prepaid key:
+
+```json
+{
+  "mcpServers": {
+    "public-data-tools": {
+      "url": "https://x402-trading-intel.ibrahimates146.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer pdt_YOUR_PREPAID_KEY"
+      }
+    }
+  }
+}
+```
+
+Claude Desktop connects to remote servers through the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "public-data-tools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://x402-trading-intel.ibrahimates146.workers.dev/mcp",
+        "--header",
+        "Authorization: Bearer pdt_YOUR_PREPAID_KEY"
+      ]
+    }
+  }
+}
+```
+
+Omit the `--header` arguments to use the free daily tier. Claude Desktop also has a Connectors screen where a remote MCP URL can be added directly.
+
+Plain HTTP check:
+
+```sh
+curl -X POST https://x402-trading-intel.ibrahimates146.workers.dev/mcp \
+  -H "content-type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+## Prepaid API Keys and Data Packs
+
+[Public Data Tools Store](https://public-data-tools-store.ibrahimates146.workers.dev) sells prepaid access and ready-made datasets. Payment is a direct USDC or USDT transfer on Base, Arbitrum, Polygon, Optimism, BNB Chain, or Ethereum, and the key or download is delivered after on-chain confirmation. No card, subscription, or bank account is needed.
+
+| Prepaid API key + Hosted MCP | Price | Calls | Validity |
+| --- | --- | --- | --- |
+| Starter | 29 USD | 25,000 | 90 days |
+| Pro | 49 USD | 75,000 | 180 days |
+| Team | 99 USD | 250,000 | 365 days |
+
+A prepaid key works on all 16 REST endpoints and on the Hosted Remote MCP server. Each successful call uses one credit, and the remaining balance is returned in the `X-Credits-Remaining` response header.
+
+Ready-to-use data packs (CSV + JSON, with a free 5-row preview on the store page):
+
+| Data pack | Price | Contents |
+| --- | --- | --- |
+| AI & Tech Hiring Dataset | 29 USD | 1,112 open roles from public Greenhouse, Ashby, and Lever career boards |
+| Crypto Wallet & Exchange App Reviews Dataset | 39 USD | 910 anonymized iOS and Android reviews for MetaMask, Coinbase, Phantom, Trust Wallet, and Kraken |
+| Steam Games User Reviews Dataset | 29 USD | 599 anonymized Steam user reviews |
+
+The store also offers small Python exporter scripts and three free lookup pages: [Steam reviews](https://public-data-tools-store.ibrahimates146.workers.dev/free/steam-reviews-lookup), [ATS jobs](https://public-data-tools-store.ibrahimates146.workers.dev/free/ats-jobs-lookup), and [HN hiring search](https://public-data-tools-store.ibrahimates146.workers.dev/free/hn-hiring-search).
+
+## API Endpoints (16)
+
+All endpoints are `GET` requests. The x402 price is charged per call in USDC on Base; a prepaid key can be used instead.
+
+### Market, weather and news (8)
+
+| Endpoint | x402 price | MCP tool | Returns |
+| --- | --- | --- | --- |
+| `/v1/token-safety` | 0.005 USDC | `token_safety` | Token safety, honeypot, and rug pull check on Base, Ethereum, BSC, Arbitrum, Polygon, Avalanche, Optimism, and Solana, with a 0-100 score, verdict, and flags. |
+| `/v1/perp-funding` | 0.005 USDC | `perp_funding` | Perpetual funding rates from Hyperliquid, OKX, Bybit, dYdX v4, and Aster, with ranked cross-venue spreads. |
+| `/v1/new-pools` | 0.01 USDC | `new_pools` | Recently created DEX pools with liquidity, activity, honeypot and contract checks, score, and verdict. |
+| `/v1/basis-arb` | 0.01 USDC | `basis_arb` | Spot versus perpetual basis, funding APR, and expected carry APR, ranked. |
+| `/v1/weather` | 0.002 USDC | `weather` | Current weather, hourly forecast for 24 hours, and daily forecast up to 16 days. |
+| `/v1/air-quality` | 0.002 USDC | `air_quality` | US and European AQI, pollutants, pollen (Europe), and hourly AQI forecast. |
+| `/v1/prediction-markets` | 0.005 USDC | `prediction_markets` | Polymarket odds, price changes, volume, liquidity, and end dates. |
+| `/v1/crypto-news` | 0.002 USDC | `crypto_news` | Headlines from six crypto outlets, de-duplicated, with coin tags and headline sentiment. |
+
+### Public data (8)
+
+| Endpoint | x402 price | MCP tool | Returns |
+| --- | --- | --- | --- |
+| `/v1/steam-reviews` | 0.005 USDC | `steam_reviews` | Public Steam game reviews and summary statistics. |
+| `/v1/hacker-news` | 0.002 USDC | `hacker_news` | Hacker News search, front-page lists, items and comments, and Who is Hiring posts. |
+| `/v1/ats-jobs` | 0.005 USDC | `ats_jobs` | Open job listings from public Greenhouse, Lever, and Ashby career boards. |
+| `/v1/substack-posts` | 0.005 USDC | `substack_posts` | Post archives of public Substack publications, with search. |
+| `/v1/appstore-reviews` | 0.005 USDC | `appstore_reviews` | Public Apple App Store customer reviews. |
+| `/v1/google-play-reviews` | 0.005 USDC | `google_play_reviews` | Public Google Play user reviews. |
+| `/v1/google-news` | 0.002 USDC | `google_news` | Google News headlines by keyword, topic, or top stories. |
+| `/v1/telegram-channel` | 0.005 USDC | `telegram_channel` | Posts from public Telegram channels, with keyword and date filters. |
+
+Review data excludes reviewer identities, and email addresses and phone numbers in text are masked.
+
+Example with a prepaid key:
+
+```sh
+curl "https://x402-trading-intel.ibrahimates146.workers.dev/v1/hacker-news?mode=search&q=mcp" \
+  -H "Authorization: Bearer pdt_YOUR_PREPAID_KEY"
+```
+
+An unpaid request without a key returns `402` with a `PAYMENT-REQUIRED` header describing the price and recipient:
+
+```sh
+curl -i "https://x402-trading-intel.ibrahimates146.workers.dev/v1/perp-funding?symbol=BTC&limit=1"
+```
+
+Free discovery endpoints:
+
+- [`/openapi.json`](https://x402-trading-intel.ibrahimates146.workers.dev/openapi.json)
+- [`/llms.txt`](https://x402-trading-intel.ibrahimates146.workers.dev/llms.txt)
+- [`/.well-known/x402`](https://x402-trading-intel.ibrahimates146.workers.dev/.well-known/x402)
+- [`/health`](https://x402-trading-intel.ibrahimates146.workers.dev/health)
+
+Payment details for x402 calls:
+
+- Network: Base mainnet (`eip155:8453`), x402 v2, `exact` scheme.
+- Recipient: `0x45f2538a8ea875b8dd3687f45c6277cabd696eae`.
+- Invalid requests are rejected with HTTP 400 before any payment is requested.
+
+## Companion Service: Pro Audit & Enrichment x402
+
+[Pro Audit & Enrichment x402](https://x402-pro-audit.ibrahimates146.workers.dev) is a separate pay-per-call service for higher-value security and enrichment reports (0.25 to 0.50 USDC per call, Base mainnet).
+
+| Endpoint | Price | Returns |
+| --- | --- | --- |
+| `/v1/audit/domain-security?domain=` | 0.50 USDC | Website and email security posture audit: DNSSEC, CAA, SPF, DMARC, HTTPS redirect, HSTS and other security headers, and read-only exposure checks, with a 0-100 score, grade, findings, and remediation list. |
+| `/v1/audit/token-deep?chain=&address=` | 0.50 USDC | Multi-source EVM token and contract audit combining GoPlus, honeypot.is sell simulation, DexScreener market data, and Sourcify source verification. |
+| `/v1/enrich/company?domain=` | 0.25 USDC | Company profile from a domain: email provider, technology stack, social links, key pages, GitHub organization statistics, and Hacker News mentions. |
+| `/v1/audit/x402-endpoint?url=` | 0.25 USDC | Compliance check of an x402 endpoint: live 402 challenge, Bazaar discovery metadata, CORS, and discovery files. |
+
+Discovery: [`/.well-known/x402`](https://x402-pro-audit.ibrahimates146.workers.dev/.well-known/x402), [`/openapi.json`](https://x402-pro-audit.ibrahimates146.workers.dev/openapi.json), [`/llms.txt`](https://x402-pro-audit.ibrahimates146.workers.dev/llms.txt).
+
+## Try the Token Safety Check Free
+
+**HTTP.** The trial route takes the same `chain` and `address` as the paid route. It returns the score, the verdict and up to three top flags, and allows 3 calls per IP address per day:
+
+```sh
+curl "https://x402-trading-intel.ibrahimates146.workers.dev/v1/trial/token-safety?chain=base&address=0x940181a94A35A4569E4529A3CDfB74e38FD98631"
+```
+
+When the daily limit is reached the route returns `429` with a pointer to the paid route.
+
+**Telegram.** In [@trading_intel_radar_bot](https://t.me/trading_intel_radar_bot), send `/check <address> [chain]`, or paste a token address. The bot replies with the verdict, score and top flags. The free plan allows 5 checks per user per day.
+
+## Local stdio MCP Server (this repository)
+
+This repository contains a local MCP server that exposes eight of the API endpoints as tools and pays per request with x402. It needs a wallet with USDC on Base. If you do not want to manage a wallet, use the Hosted Remote MCP server above.
+
+### Quickstart
 
 1. Create a dedicated wallet and fund it with a small amount of USDC on Base (a few cents covers many calls). No ETH is needed; the facilitator pays gas.
 2. Add the server to your MCP client. The server runs straight from GitHub with Node.js 20 or later:
@@ -25,61 +204,28 @@ An [MCP](https://modelcontextprotocol.io) server that exposes the Trading Intel 
 
 This works in Claude Desktop (`claude_desktop_config.json`), Cursor (`.cursor/mcp.json`) and other clients that read the same `mcpServers` format. Claude Desktop users can instead install the `.mcpb` bundle from the [latest release](https://github.com/hibrahimates/x402-trading-intel-mcp/releases/latest).
 
-3. Ask the assistant something like "Check whether this token on Base looks safe" or "Show the top perp funding spreads right now".
-
-## Try it free
-
-You can try the token safety check without a wallet or payment.
-
-**HTTP.** The trial route takes the same `chain` and `address` as the paid route. It returns the score, the verdict and up to three top flags, and allows 3 calls per IP address per day:
-
-```sh
-curl "https://x402-trading-intel.ibrahimates146.workers.dev/v1/trial/token-safety?chain=base&address=0x940181a94A35A4569E4529A3CDfB74e38FD98631"
-```
-
-```json
-{
-  "chain": "base",
-  "address": "0x940181a94A35A4569E4529A3CDfB74e38FD98631",
-  "token": { "name": "Aerodrome", "symbol": "AERO" },
-  "score": 97,
-  "verdict": "SAFE",
-  "topFlags": ["Supply is mintable"],
-  "trial": { "callsUsedToday": 1, "limitPerIpPerDay": 3 }
-}
-```
-
-When the daily limit is reached the route returns `429` with a pointer to the paid route. The paid `/v1/token-safety` route returns the full report (all flags and warnings, market data, per-source status) for 0.005 USDC per call, and is the one the MCP server uses. The trial route is not an x402 resource and is not part of the MCP tools.
-
-**Telegram.** In [@trading_intel_radar_bot](https://t.me/trading_intel_radar_bot), send `/check <address> [chain]` (for example `/check 0x940181a94A35A4569E4529A3CDfB74e38FD98631`), or paste a token address. The bot replies with the verdict, score and top flags. The free plan allows 5 checks per user per day.
-
-## Tools
+### Tools
 
 | Tool | Input | Returns |
 | --- | --- | --- |
-| `check_token_safety` | `chain` (`base`, `ethereum`, `bsc`, `arbitrum`, `polygon`, `avalanche`, `optimism`, `solana`), `address` | Market data (liquidity, volume, price) and GoPlus / honeypot.is / RugCheck findings, reduced to a 0-100 score, a `SAFE` / `CAUTION` / `DANGER` verdict and a list of flags. |
-| `get_perp_funding_arb` | `symbol?`, `limit?`, `minVenues?`, `minOiUsd?` | Perpetual funding rates from Hyperliquid, OKX, Bybit, dYdX v4 and Aster, normalized to 8h percent and APR, with ranked cross-venue spreads. |
-| `scan_new_pools` | `chain?` (`base`, `ethereum`, `bsc`, `arbitrum`, `solana`), `limit?`, `minLiquidityUsd?`, `sort?` | Recently created DEX pools with liquidity, price, FDV, recent buys and sells, honeypot and contract checks, a 0-100 score and a `SAFE` / `CAUTION` / `HIGH_RISK` verdict. |
-| `get_spot_perp_basis_arb` | `symbol?`, `limit?`, `minOiUsd?`, `minSpotVolUsd?`, `includeReverse?` | Spot (Bybit, OKX) versus perpetual and dated-futures basis, funding APR and expected carry APR, ranked. |
-| `get_crypto_news` | `coin`, `q`, `hours`, `limit` (all optional) | Latest headlines from six crypto outlets, de-duplicated, with detected coins and a headline sentiment score. |
-| `get_prediction_markets` | `q`, `sort` (`volume`, `movers`, `liquidity`, `ending`), `limit`, `minVolume24h` | Polymarket markets with implied probabilities, 24h and 7d change, bid/ask, volume, liquidity and end date. |
-| `get_weather` | `city` or `lat`/`lon`, `days`, `units` | Current weather, hourly next 24 hours, daily forecast up to 16 days and current AQI. |
-| `get_air_quality` | `city` or `lat`/`lon`, `hours` | US and European AQI, pollutants, pollen (Europe) and hourly AQI forecast. |
+| `check_token_safety` | `chain`, `address` | Market data and GoPlus / honeypot.is / RugCheck findings, reduced to a 0-100 score, a `SAFE` / `CAUTION` / `DANGER` verdict and a list of flags. |
+| `get_perp_funding_arb` | `symbol?`, `limit?`, `minVenues?`, `minOiUsd?` | Perpetual funding rates normalized to 8h percent and APR, with ranked cross-venue spreads. |
+| `scan_new_pools` | `chain?`, `limit?`, `minLiquidityUsd?`, `sort?` | Recently created DEX pools with risk checks, a 0-100 score and a verdict. |
+| `get_spot_perp_basis_arb` | `symbol?`, `limit?`, `minOiUsd?`, `minSpotVolUsd?`, `includeReverse?` | Spot versus perpetual and dated-futures basis, funding APR and expected carry APR, ranked. |
+| `get_crypto_news` | `coin?`, `q?`, `hours?`, `limit?` | Latest crypto headlines, de-duplicated, with detected coins and a headline sentiment score. |
+| `get_prediction_markets` | `q?`, `sort?`, `limit?`, `minVolume24h?` | Polymarket markets with implied probabilities, price changes, volume, liquidity and end date. |
+| `get_weather` | `city?` or `lat?`/`lon?`, `days?`, `units?` | Current weather, hourly and daily forecast, and current AQI. |
+| `get_air_quality` | `city?` or `lat?`/`lon?`, `hours?` | US and European AQI, pollutants, pollen and hourly AQI forecast. |
 
-The score is a rule-based heuristic and can miss risks. The output is informational and not financial advice.
-
-## Payment
+### Payment
 
 - Price: 0.005 USDC per call for `check_token_safety` and `get_perp_funding_arb`; 0.01 USDC per call for `scan_new_pools` and `get_spot_perp_basis_arb`; 0.002 USDC for `get_crypto_news`, `get_weather` and `get_air_quality`; 0.005 USDC for `get_prediction_markets`.
-- Network: Base mainnet (`eip155:8453`), x402 v2, `exact` scheme.
-- Recipient: `0x45f2538a8ea875b8dd3687f45c6277cabd696eae`.
-- Invalid requests are rejected with HTTP 400 before any payment is requested.
+- `X402_PRIVATE_KEY` should belong to a dedicated wallet that holds only a small USDC balance. `X402_MAX_ATOMIC` caps each payment (default `10000`, i.e. 0.01 USDC), and any payment requirement on another network or above the cap is refused. Without a key, the tools return a "payment required" error.
+- `X402_API_BASE_URL` optionally overrides the API base URL.
 
-`X402_PRIVATE_KEY` should belong to a dedicated wallet that holds only a small USDC balance. The facilitator pays gas, so no ETH is needed. `X402_MAX_ATOMIC` caps each payment (default `10000`, i.e. 0.01 USDC), and any payment requirement on another network or above the cap is refused. Without a key, the tools return a "payment required" error.
+### Install from source
 
-## Install from source
-
-Requires Node.js 20 or later. This is only needed if you want to modify the server; the Quickstart above does not require it.
+Requires Node.js 20 or later. This is only needed if you want to modify the server.
 
 ```sh
 git clone https://github.com/hibrahimates/x402-trading-intel-mcp.git
@@ -88,72 +234,24 @@ npm install
 npm run build
 ```
 
-## Configure from a local build
-
-Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
-
-```json
-{
-  "mcpServers": {
-    "trading-intel": {
-      "command": "node",
-      "args": ["/absolute/path/to/x402-trading-intel-mcp/dist/index.js"],
-      "env": {
-        "X402_PRIVATE_KEY": "0x..."
-      }
-    }
-  }
-}
-```
-
-| Variable | Required | Default |
-| --- | --- | --- |
-| `X402_PRIVATE_KEY` | yes | none |
-| `X402_API_BASE_URL` | no | `https://x402-trading-intel.ibrahimates146.workers.dev` |
-| `X402_MAX_ATOMIC` | no | `10000` |
-
-## API
-
-The server is a thin client over a public HTTP API, which can also be called directly with any x402 client such as `@x402/fetch`.
-
-- Base URL: https://x402-trading-intel.ibrahimates146.workers.dev
-- `GET /v1/token-safety?chain=<chain>&address=<address>`
-- `GET /v1/perp-funding?symbol=<optional>&limit=<default 15>`
-- `GET /v1/new-pools?chain=<default base>&limit=<default 10>`
-- `GET /v1/basis-arb?symbol=<optional>&limit=<default 15>`
-
-Free discovery endpoints:
-
-- [`/v1/trial/token-safety`](https://x402-trading-intel.ibrahimates146.workers.dev/v1/trial/token-safety?chain=base&address=0x940181a94A35A4569E4529A3CDfB74e38FD98631) (rate-limited trial, see Try it free)
-- [`/openapi.json`](https://x402-trading-intel.ibrahimates146.workers.dev/openapi.json)
-- [`/llms.txt`](https://x402-trading-intel.ibrahimates146.workers.dev/llms.txt)
-- [`/.well-known/x402.json`](https://x402-trading-intel.ibrahimates146.workers.dev/.well-known/x402.json)
-- [`/health`](https://x402-trading-intel.ibrahimates146.workers.dev/health)
-
-An unpaid request returns `402` with a `PAYMENT-REQUIRED` header describing the price and recipient:
-
-```sh
-curl -i "https://x402-trading-intel.ibrahimates146.workers.dev/v1/perp-funding?symbol=BTC&limit=1"
-```
-
-## Development
+Then point your client at `dist/index.js` with `node`, passing `X402_PRIVATE_KEY` in `env`.
 
 ```sh
 npm run typecheck
 npm run dev
 ```
 
-## Listings
+## Disclaimer
 
-MCP Registry name: `io.github.hibrahimates/x402-trading-intel-mcp`
+Scores and verdicts are rule-based heuristics and can miss risks. All output is informational and is not financial, security, or investment advice.
+
+## Listings
 
 ### Glama
 
-This server is listed on Glama: [hibrahimates/x402-trading-intel-mcp](https://glama.ai/mcp/servers/hibrahimates/x402-trading-intel-mcp).
+The local server is listed on Glama: [hibrahimates/x402-trading-intel-mcp](https://glama.ai/mcp/servers/hibrahimates/x402-trading-intel-mcp).
 
 [![hibrahimates/x402-trading-intel-mcp MCP server](https://glama.ai/mcp/servers/hibrahimates/x402-trading-intel-mcp/badges/score.svg)](https://glama.ai/mcp/servers/hibrahimates/x402-trading-intel-mcp)
-
-The listing shows the server's tools and its quality score. You can also try the server online with [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ## License
 
