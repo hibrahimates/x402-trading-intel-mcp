@@ -1,6 +1,8 @@
 <p align="center"><img src="assets/logo.png" alt="Trading Intel x402 logo" width="128"></p>
 
 # x402-trading-intel-mcp
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-hibrahimates-x402-trading-intel-mcp-bd3a9564/badge.svg)](https://www.tensorblock.co/mcp/servers/github-hibrahimates-x402-trading-intel-mcp-bd3a9564)
+
 
 Market intelligence and public data for AI agents, available three ways:
 
