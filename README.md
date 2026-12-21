@@ -74,27 +74,22 @@ curl -X POST https://x402-trading-intel.ibrahimates146.workers.dev/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-## Prepaid API Keys and Data Packs
+## Prepaid API Keys, Datasets, and Free Tools
 
-[Public Data Tools Store](https://public-data-tools-store.ibrahimates146.workers.dev) sells prepaid access and ready-made datasets. Payment is a direct USDC or USDT transfer on Base, Arbitrum, Polygon, Optimism, BNB Chain, or Ethereum, and the key or download is delivered after on-chain confirmation. No card, subscription, or bank account is needed.
+[Public Data Tools Store](https://public-data-tools-store.ibrahimates146.workers.dev) hosts a 50-product catalog with direct USDC/USDT payment on Base, Arbitrum, Polygon, Optimism, BNB Chain, and Ethereum. Keys and downloads are delivered after on-chain confirmation with no card, subscription, or bank account required.
 
-| Prepaid API key + Hosted MCP | Price | Calls | Validity |
-| --- | --- | --- | --- |
-| Starter | 29 USD | 25,000 | 90 days |
-| Pro | 49 USD | 75,000 | 180 days |
-| Team | 99 USD | 250,000 | 365 days |
+- **7 Prepaid API Key + Hosted MCP Plans ($29–$99):** Starter (25,000 calls), Pro (75,000 calls), Team (250,000 calls) for Trading Intel; Starter, Growth, and Agency plans for Pro Audit & Enrichment; plus an **All-Access API Key ($99)** covering 100,000 credits across both hosted MCP servers and all REST endpoints.
+- **37 Live CSV + JSON Datasets ($19–$59, 14,000+ rows total):** Structured snapshots with free 5-row previews across crypto & DeFi (TVL, stablecoins, protocol revenue, hacks, perp funding, RWA, L1/L2 benchmarks), AI & MCP ecosystems (Hugging Face models, AI agents, arXiv AI papers), cybersecurity (CISA KEV critical vulnerabilities), tech hiring (Greenhouse, Ashby, Lever, remote engineering), and Steam/app reviews.
+- **Complete 37-Dataset Vault ($99):** Single-payment bundle unlocking all 37 CSV + JSON datasets.
+- **5 Developer Script Packs ($6–$9):** Standalone Python and Node.js exporters for public data sources.
+- **5 Free Keyless Lookup Tools:**
+  - [Domain Security Check](https://public-data-tools-store.ibrahimates146.workers.dev/free/domain-security-check)
+  - [DeFi TVL Lookup](https://public-data-tools-store.ibrahimates146.workers.dev/free/defi-tvl-lookup)
+  - [Steam Reviews Lookup](https://public-data-tools-store.ibrahimates146.workers.dev/free/steam-reviews-lookup)
+  - [ATS Jobs Lookup](https://public-data-tools-store.ibrahimates146.workers.dev/free/ats-jobs-lookup)
+  - [HN Hiring Search](https://public-data-tools-store.ibrahimates146.workers.dev/free/hn-hiring-search)
 
-A prepaid key works on all 16 REST endpoints and on the Hosted Remote MCP server. Each successful call uses one credit, and the remaining balance is returned in the `X-Credits-Remaining` response header.
-
-Ready-to-use data packs (CSV + JSON, with a free 5-row preview on the store page):
-
-| Data pack | Price | Contents |
-| --- | --- | --- |
-| AI & Tech Hiring Dataset | 29 USD | 1,112 open roles from public Greenhouse, Ashby, and Lever career boards |
-| Crypto Wallet & Exchange App Reviews Dataset | 39 USD | 910 anonymized iOS and Android reviews for MetaMask, Coinbase, Phantom, Trust Wallet, and Kraken |
-| Steam Games User Reviews Dataset | 29 USD | 599 anonymized Steam user reviews |
-
-The store also offers small Python exporter scripts and three free lookup pages: [Steam reviews](https://public-data-tools-store.ibrahimates146.workers.dev/free/steam-reviews-lookup), [ATS jobs](https://public-data-tools-store.ibrahimates146.workers.dev/free/ats-jobs-lookup), and [HN hiring search](https://public-data-tools-store.ibrahimates146.workers.dev/free/hn-hiring-search).
+Full machine-readable catalog: [catalog.json](https://public-data-tools-store.ibrahimates146.workers.dev/catalog.json) | Showcase index: [hibrahimates/public-data-tools-catalog](https://github.com/hibrahimates/public-data-tools-catalog)
 
 ## API Endpoints (16)
 
