@@ -2,7 +2,7 @@
   "name": "x402-trading-intel-mcp",
   "version": "2.1.0",
   "type": "module",
-  "description": "Hosted remote MCP server and local x402 MCP client for 16 market, weather, news and public-data tools (crypto intel, Steam, Hacker News, jobs, Substack, app reviews, Telegram).",
+  "description": "Hosted remote MCP server and local x402 MCP client for 19 market, weather, news and public-data tools (crypto intel, Steam, Hacker News, jobs, Substack, app reviews, Telegram).",
   "license": "MIT",
   "author": "Halil \u0130brahim Ate\u015f",
   "repository": {
