@@ -4,8 +4,8 @@
 
 Market intelligence and public data for AI agents, available three ways:
 
-1. **Hosted Remote MCP server** at `https://x402-trading-intel.ibrahimates146.workers.dev/mcp` with 16 tools. No installation is required. Each IP address gets 5 free tool calls per day, and a prepaid API key covers larger volumes.
-2. **HTTP API** at `https://x402-trading-intel.ibrahimates146.workers.dev` with 16 endpoints, paid per call with [x402](https://x402.org) (USDC on Base) or with a prepaid API key.
+1. **Hosted Remote MCP server** at `https://x402-trading-intel.ibrahimates146.workers.dev/mcp` with 19 tools. No installation is required. Each IP address gets 5 free tool calls per day, and a prepaid API key covers larger volumes.
+2. **HTTP API** at `https://x402-trading-intel.ibrahimates146.workers.dev` with 19 endpoints, paid per call with [x402](https://x402.org) (USDC on Base) or with a prepaid API key.
 3. **Local stdio MCP server** from this repository, which calls eight of the paid endpoints and signs x402 payments from a wallet you provide.
 
 ## Hosted Remote MCP Server (no local setup)
@@ -14,7 +14,7 @@ Connect Cursor, Claude, Windsurf, or any client that supports remote MCP servers
 
 - Endpoint: `https://x402-trading-intel.ibrahimates146.workers.dev/mcp`
 - Transport: JSON-RPC 2.0 over HTTP POST (`initialize`, `tools/list`, `tools/call`)
-- Tools: 16 (listed below)
+- Tools: 19 (listed below)
 - Free tier: 5 tool calls per day per IP address, no key required.
 - Prepaid API keys: send `Authorization: Bearer pdt_...` or `X-API-Key: pdt_...`. Keys are sold at [Public Data Tools Store](https://public-data-tools-store.ibrahimates146.workers.dev).
 
@@ -91,7 +91,7 @@ curl -X POST https://x402-trading-intel.ibrahimates146.workers.dev/mcp \
 
 Full machine-readable catalog: [catalog.json](https://public-data-tools-store.ibrahimates146.workers.dev/catalog.json) | Showcase index: [hibrahimates/public-data-tools-catalog](https://github.com/hibrahimates/public-data-tools-catalog)
 
-## API Endpoints (16)
+## API Endpoints (19)
 
 All endpoints are `GET` requests. The x402 price is charged per call in USDC on Base; a prepaid key can be used instead.
 
@@ -108,7 +108,7 @@ All endpoints are `GET` requests. The x402 price is charged per call in USDC on 
 | `/v1/prediction-markets` | 0.005 USDC | `prediction_markets` | Polymarket odds, price changes, volume, liquidity, and end dates. |
 | `/v1/crypto-news` | 0.002 USDC | `crypto_news` | Headlines from six crypto outlets, de-duplicated, with coin tags and headline sentiment. |
 
-### Public data (8)
+### Public data (11)
 
 | Endpoint | x402 price | MCP tool | Returns |
 | --- | --- | --- | --- |
@@ -120,6 +120,9 @@ All endpoints are `GET` requests. The x402 price is charged per call in USDC on 
 | `/v1/google-play-reviews` | 0.005 USDC | `google_play_reviews` | Public Google Play user reviews. |
 | `/v1/google-news` | 0.002 USDC | `google_news` | Google News headlines by keyword, topic, or top stories. |
 | `/v1/telegram-channel` | 0.005 USDC | `telegram_channel` | Posts from public Telegram channels, with keyword and date filters. |
+| `/v1/tech-stack` | 0.002 USDC | `tech_stack` | Technologies used by a public website (CMS, ecommerce, frameworks, CDN and hosting, analytics), plus security headers and SEO metadata such as title, description, canonical, Open Graph tags and JSON-LD types. |
+| `/v1/bluesky` | 0.002 USDC | `bluesky_posts` | Public Bluesky profile with recent posts by handle, or public post search by keywords. |
+| `/v1/sitemap` | 0.002 USDC | `sitemap_urls` | Page URLs listed in a public website's sitemap, found through robots.txt or /sitemap.xml, with lastmod, changefreq and priority. |
 
 Review data excludes reviewer identities, and email addresses and phone numbers in text are masked.
 
